@@ -1,0 +1,405 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Console Template</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --panel: #fffdf8;
+      --ink: #1f1f1f;
+      --muted: #67635b;
+      --line: #ddd5c6;
+      --brand: #005b4f;
+      --brand-soft: #dcefe9;
+      --warn: #b35a00;
+      --danger: #8b1f1f;
+      --shadow: 0 10px 30px rgba(31, 31, 31, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 20%, #efe8d9 0, transparent 35%),
+        radial-gradient(circle at 85% 10%, #dbe8e4 0, transparent 25%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1120px, 92vw);
+      margin: 28px auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title {
+      margin: 0;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: clamp(1.2rem, 1rem + 1.2vw, 1.8rem);
+      letter-spacing: 0.01em;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    input, textarea, select, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea { min-height: 84px; resize: vertical; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--brand);
+      background: var(--brand);
+      color: #fff;
+      transition: 120ms ease;
+    }
+
+    button:hover { filter: brightness(1.06); }
+
+    .btn-muted {
+      background: #fff;
+      color: var(--brand);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      border: 1px solid transparent;
+    }
+
+    .status-todo { background: #f0efec; color: #4d4a45; border-color: #d8d4cb; }
+    .status-in_progress { background: #dceefe; color: #135084; border-color: #bad8f0; }
+    .status-done { background: #ddf4e8; color: #155a40; border-color: #bde3cf; }
+    .status-blocked { background: #ffe5e2; color: #8b1f1f; border-color: #f3c2bc; }
+
+    .priority-low { color: #3f6b44; }
+    .priority-medium { color: #816a1d; }
+    .priority-high { color: #b35a00; }
+    .priority-critical { color: var(--danger); font-weight: 600; }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+      max-height: 65vh;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .task {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 8px;
+      animation: fade-in 220ms ease;
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .task-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ghost {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+      padding: 6px 10px;
+      width: auto;
+      font-size: 0.82rem;
+    }
+
+    .danger {
+      color: #fff;
+      border-color: var(--danger);
+      background: var(--danger);
+    }
+
+    .status-line {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .task-list { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="header">
+      <div>
+        <h1 class="title">Task Management Console</h1>
+        <div class="meta">严格状态流转模板: todo -> in_progress -> done / blocked</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn-muted" type="button" id="refreshBtn">刷新列表</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <aside class="panel">
+        <h2>新建任务</h2>
+        <form class="form" id="taskForm">
+          <label for="title">标题</label>
+          <input id="title" name="title" minlength="2" maxlength="120" required />
+
+          <label for="description">描述</label>
+          <textarea id="description" name="description" maxlength="1000"></textarea>
+
+          <label for="priority">优先级</label>
+          <select id="priority" name="priority">
+            <option value="low">low</option>
+            <option value="medium" selected>medium</option>
+            <option value="high">high</option>
+            <option value="critical">critical</option>
+          </select>
+
+          <button type="submit">创建任务</button>
+        </form>
+        <p class="status-line" id="statusLine">状态: 等待操作</p>
+      </aside>
+
+      <section class="panel">
+        <h2>任务列表</h2>
+        <div class="task-list" id="taskList"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const API = "/api/v1/tasks";
+
+    const taskList = document.getElementById("taskList");
+    const taskForm = document.getElementById("taskForm");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusLine = document.getElementById("statusLine");
+
+    function setStatus(text, isError = false) {
+      statusLine.textContent = `状态: ${text}`;
+      statusLine.style.color = isError ? "#8b1f1f" : "#67635b";
+    }
+
+    function nextStatusCandidates(current) {
+      const map = {
+        todo: ["in_progress", "blocked"],
+        in_progress: ["done", "blocked"],
+        blocked: ["todo", "in_progress"],
+        done: []
+      };
+      return map[current] || [];
+    }
+
+    function taskNode(task) {
+      const card = document.createElement("article");
+      card.className = "task";
+
+      const candidates = nextStatusCandidates(task.status)
+        .map(s => `<button class="ghost" data-action="status" data-id="${task.id}" data-status="${s}">${s}</button>`)
+        .join("");
+
+      card.innerHTML = `
+        <div class="task-head">
+          <h3 class="task-title">${task.title}</h3>
+          <span class="badge status-${task.status}">${task.status}</span>
+        </div>
+        <p class="task-desc">${task.description || "无描述"}</p>
+        <div class="task-actions">
+          <span class="priority-${task.priority}">priority: ${task.priority}</span>
+          ${candidates}
+          <button class="ghost danger" data-action="delete" data-id="${task.id}">删除</button>
+        </div>
+      `;
+      return card;
+    }
+
+    async function loadTasks() {
+      try {
+        const resp = await fetch(API);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        taskList.innerHTML = "";
+        if (!data.length) {
+          taskList.innerHTML = "<p class='task-desc'>暂无任务</p>";
+          return;
+        }
+
+        data.forEach(task => taskList.appendChild(taskNode(task)));
+        setStatus(`已加载 ${data.length} 条任务`);
+      } catch (error) {
+        setStatus(`加载失败: ${error.message}`, true);
+      }
+    }
+
+    async function createTask(formData) {
+      const payload = Object.fromEntries(formData.entries());
+
+      const resp = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        throw new Error(`创建失败 HTTP ${resp.status}`);
+      }
+    }
+
+    async function updateStatus(taskId, status) {
+      const resp = await fetch(`${API}/${taskId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+
+      if (!resp.ok) {
+        throw new Error(`状态更新失败 HTTP ${resp.status}`);
+      }
+    }
+
+    async function deleteTask(taskId) {
+      const resp = await fetch(`${API}/${taskId}`, { method: "DELETE" });
+      if (!resp.ok && resp.status !== 204) {
+        throw new Error(`删除失败 HTTP ${resp.status}`);
+      }
+    }
+
+    taskForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(taskForm);
+
+      try {
+        await createTask(formData);
+        taskForm.reset();
+        document.getElementById("priority").value = "medium";
+        setStatus("任务创建成功");
+        await loadTasks();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    taskList.addEventListener("click", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return;
+
+      const action = target.dataset.action;
+      const id = target.dataset.id;
+      if (!action || !id) return;
+
+      try {
+        if (action === "status") {
+          await updateStatus(id, target.dataset.status);
+          setStatus("状态更新成功");
+        }
+        if (action === "delete") {
+          await deleteTask(id);
+          setStatus("任务删除成功");
+        }
+        await loadTasks();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    refreshBtn.addEventListener("click", loadTasks);
+    loadTasks();
+  </script>
+</body>
+</html>
